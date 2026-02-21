@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Virtual Wardrobe - User</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>👗 Virtual Wardrobe</h1>
+
+    <!-- Login / Signup -->
+    <form id="userForm">
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit" id="signupBtn">Signup</button>
+        <button type="submit" id="loginBtn">Login</button>
+    </form>
+
+    <!-- Upload Base Item -->
+    <form id="uploadForm" style="display:none;">
+        <select id="type">
+            <option value="Top">Top</option>
+            <option value="Bottom">Bottom</option>
+            <option value="Accessory">Accessory</option>
+            <option value="Shoes">Shoes</option>
+        </select>
+        <select id="color">
+            <option value="Red">Red</option>
+            <option value="Blue">Blue</option>
+            <option value="Green">Green</option>
+            <option value="Yellow">Yellow</option>
+            <option value="Black">Black</option>
+            <option value="White">White</option>
+            <option value="Gray">Gray</option>
+        </select>
+        <input type="url" id="imageURL" placeholder="Image URL" required>
+        <button type="submit">Upload</button>
+    </form>
+
+    <h2>Wardrobe</h2>
+    <div id="wardrobeGrid"></div>
+
+    <h2>Matches</h2>
+    <div id="matchGrid"></div>
+
+    <script type="module">
+        import * as app from './app.js';
+
+        const userForm = document.getElementById('userForm');
+        const uploadForm = document.getElementById('uploadForm');
+        const signupBtn = document.getElementById('signupBtn');
+        const loginBtn = document.getElementById('loginBtn');
+        const wardrobeGrid = document.getElementById('wardrobeGrid');
+        const matchGrid = document.getElementById('matchGrid');
+
+        let currentUser = null;
+
+        // Signup
+        signupBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const userCred = await app.userSignup(email, password);
+            currentUser = userCred.user;
+            alert('Signup successful!');
+            uploadForm.style.display = 'block';
+            userForm.style.display = 'none';
+        });
+
+        // Login
+        loginBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const userCred = await app.userLogin(email, password);
+            currentUser = userCred.user;
+            alert('Login successful!');
+            uploadForm.style.display = 'block';
+            userForm.style.display = 'none';
+        });
+
+        // Upload base item
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('type').value + ' Item';
+            const type = document.getElementById('type').value;
+            const color = document.getElementById('color').value;
+            const imageURL = document.getElementById('imageURL').value;
+
+            await app.adminAddItem(name, type, color, imageURL);
+
+            // Show in wardrobe
+            const items = await (await app.getAllItems(items => {
+                wardrobeGrid.innerHTML = '';
+                items.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `<img src="${item.imageURL}" class="card-img-top"><p>${item.name}</p>`;
+                    card.addEventListener('click', () => {
+                        const matches = app.findMatches(item, items);
+                        matchGrid.innerHTML = '';
+                        matches.forEach(match => {
+                            const matchCard = document.createElement('div');
+                            matchCard.className = 'card match-card';
+                            matchCard.innerHTML = `<img src="${match.imageURL}" class="card-img-top"><p>${match.name}</p>`;
+                            matchGrid.appendChild(matchCard);
+                        });
+                    });
+                    wardrobeGrid.appendChild(card);
+                });
+            }));
+        });
+    </script>
+</body>
+</html>
